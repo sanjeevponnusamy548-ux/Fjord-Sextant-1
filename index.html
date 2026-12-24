@@ -35,11 +35,10 @@
     }
 
     main {
-      width: min(100vw, 177.7778vh);
+      width: min(calc(100vw - 1rem), calc((100vh - 1rem) * 16 / 9));
       aspect-ratio: 16 / 9;
       display: grid;
       place-items: center;
-      padding: clamp(0.5rem, 2vw, 1.5rem);
     }
 
     canvas {
