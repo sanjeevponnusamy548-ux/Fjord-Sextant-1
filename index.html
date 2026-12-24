@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Fjord Sextant</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 100%, #1e3a4b 0, transparent 56%),
+        linear-gradient(155deg, #1e293b, #0b1220 70%);
+    }
+
+    main {
+      width: min(100vw, 177.7778vh);
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+      padding: clamp(0.5rem, 2vw, 1.5rem);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1px solid rgb(148 163 184 / 25%);
+      border-radius: 0.75rem;
+      background: #102b3c;
+      box-shadow: 0 24px 80px rgb(0 0 0 / 40%);
+    }
+  </style>
+</head>
+<body>
+  <main aria-label="Fjord Sextant game">
+    <canvas id="game-canvas" width="1280" height="720" aria-label="Fjord Sextant game canvas">
+      Your browser does not support the HTML canvas element.
+    </canvas>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+
+      const LOGICAL_WIDTH = 1280;
+      const LOGICAL_HEIGHT = 720;
+      const MAX_DELTA_TIME = 0.05;
+      const canvas = document.querySelector("#game-canvas");
+      const context = canvas.getContext("2d");
+
+      const gameState = {
+        phase: "MENU",
+        levelIndex: 0,
+        timer: 0,
+        temperature: 0
+      };
+
+      let previousFrameTime = 0;
+
+      function drawScene() {
+        const sky = context.createLinearGradient(0, 0, 0, LOGICAL_HEIGHT);
+        sky.addColorStop(0, "#102b3c");
+        sky.addColorStop(0.68, "#426579");
+        sky.addColorStop(1, "#9ab4b7");
+        context.fillStyle = sky;
+        context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+
+        context.fillStyle = "#233e4b";
+        context.beginPath();
+        context.moveTo(0, 390);
+        context.lineTo(220, 125);
+        context.lineTo(435, 405);
+        context.lineTo(650, 170);
+        context.lineTo(910, 420);
+        context.lineTo(1115, 135);
+        context.lineTo(1280, 345);
+        context.lineTo(1280, 720);
+        context.lineTo(0, 720);
+        context.closePath();
+        context.fill();
+
+        const water = context.createLinearGradient(0, 390, 0, 720);
+        water.addColorStop(0, "#427887");
+        water.addColorStop(1, "#142f40");
+        context.fillStyle = water;
+        context.fillRect(0, 390, LOGICAL_WIDTH, 330);
+
+        context.fillStyle = "rgb(226 232 240 / 88%)";
+        context.textAlign = "center";
+        context.font = "600 24px system-ui, sans-serif";
+        context.fillText("A FJORD EXPEDITION", LOGICAL_WIDTH / 2, 245);
+        context.font = "700 72px system-ui, sans-serif";
+        context.fillText("FJORD SEXTANT", LOGICAL_WIDTH / 2, 330);
+        context.font = "400 22px system-ui, sans-serif";
+        context.fillText(
+          gameState.phase === "MENU" ? "The crossing begins soon" : gameState.phase.replace("_", " "),
+          LOGICAL_WIDTH / 2,
+          590
+        );
+      }
+
+      function frame(timestamp) {
+        const elapsed = previousFrameTime === 0 ? 0 : (timestamp - previousFrameTime) / 1000;
+        const dt = Math.min(Math.max(elapsed, 0), MAX_DELTA_TIME);
+        previousFrameTime = timestamp;
+
+        if (gameState.phase === "PLAYING") {
+          gameState.timer += dt;
+        }
+
+        drawScene();
+        window.requestAnimationFrame(frame);
+      }
+
+      window.requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
